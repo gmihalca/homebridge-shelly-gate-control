@@ -1,0 +1,32 @@
+{
+  "name": "homebridge-shelly-gate-control",
+  "version": "2.0.2",
+  "description": "Homebridge v2 plugin for Shelly Gen2 (Plus 1) gate/garage door controllers with real sensor-based state, obstruction detection, auto-close, MQTT publish and more.",
+  "type": "module",
+  "main": "index.js",
+  "author": "gmihalca",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gmihalca/homebridge-shelly-gate-control.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gmihalca/homebridge-shelly-gate-control/issues"
+  },
+  "homepage": "https://github.com/gmihalca/homebridge-shelly-gate-control#readme",
+  "keywords": [
+    "homebridge-plugin",
+    "shelly",
+    "shelly-plus-1",
+    "garage-door",
+    "gate",
+    "homekit"
+  ],
+  "engines": {
+    "node": "^22.10.0 || ^24.0.0",
+    "homebridge": "^2.0.0"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.1"
+  }
+}
