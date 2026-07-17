@@ -1,0 +1,147 @@
+{
+  "pluginAlias": "ShellyGateController",
+  "pluginType": "platform",
+  "singular": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "mqtt": {
+        "type": "object",
+        "title": "MQTT (optional)",
+        "properties": {
+          "url": {
+            "title": "Broker-URL (z.B. mqtt://192.168.0.68:1883)",
+            "type": "string"
+          },
+          "username": {
+            "title": "Benutzername",
+            "type": "string"
+          },
+          "password": {
+            "title": "Passwort",
+            "type": "string"
+          },
+          "topicPrefix": {
+            "title": "Topic-Prefix",
+            "type": "string",
+            "default": "shelly-gate"
+          }
+        }
+      },
+      "webhook": {
+        "type": "object",
+        "title": "Sofort-Updates per Webhook (optional, empfohlen statt reinem Polling)",
+        "properties": {
+          "enabled": {
+            "title": "Webhook-Server aktivieren",
+            "type": "boolean",
+            "default": false
+          },
+          "port": {
+            "title": "Port für eingehende Shelly-Webhooks",
+            "type": "integer",
+            "default": 8055
+          },
+          "host": {
+            "title": "LAN-IP dieses Homebridge-Hosts (nötig für Auto-Registrierung)",
+            "type": "string"
+          },
+          "autoRegister": {
+            "title": "Webhook automatisch auf jedem Shelly einrichten",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "gates": {
+        "type": "array",
+        "title": "Tore",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "required": true
+            },
+            "ip": {
+              "title": "IP-Adresse des Shelly Plus 1",
+              "type": "string",
+              "required": true
+            },
+            "switchId": {
+              "title": "Switch-ID (Relais)",
+              "type": "integer",
+              "default": 0
+            },
+            "inputId": {
+              "title": "Input-ID (Sensor)",
+              "type": "integer",
+              "default": 0
+            },
+            "openTime": {
+              "title": "Öffnungszeit (Sekunden)",
+              "type": "integer",
+              "default": 20
+            },
+            "closeTime": {
+              "title": "Schließzeit (Sekunden)",
+              "type": "integer",
+              "default": 20
+            },
+            "pollInterval": {
+              "title": "Abfrageintervall Sensor (Sekunden)",
+              "type": "integer",
+              "default": 10
+            },
+            "autoLockDelay": {
+              "title": "Automatisch schließen nach (Sekunden, 0 = deaktiviert)",
+              "type": "integer",
+              "default": 0
+            },
+            "invertSensor": {
+              "title": "Sensorlogik invertieren",
+              "type": "boolean",
+              "default": false
+            },
+            "requestTimeout": {
+              "title": "HTTP-Timeout (Sekunden)",
+              "type": "integer",
+              "default": 5
+            },
+            "retryAttempts": {
+              "title": "Anzahl Wiederholungsversuche bei Trigger-Fehler",
+              "type": "integer",
+              "default": 2
+            },
+            "retryDelay": {
+              "title": "Wartezeit zwischen Versuchen (Sekunden)",
+              "type": "integer",
+              "default": 2
+            },
+            "pollFailureThreshold": {
+              "title": "Fehlversuche bis 'Keine Antwort' in HomeKit",
+              "type": "integer",
+              "default": 3
+            },
+            "obstructionBuffer": {
+              "title": "Zusatzpuffer für Obstruction-Check (Sekunden)",
+              "type": "integer",
+              "default": 8
+            },
+            "alertAfterMinutes": {
+              "title": "'Lange offen'-Warnung nach (Minuten, 0 = deaktiviert)",
+              "type": "integer",
+              "default": 0
+            },
+            "debounce": {
+              "title": "Debounce-Fenster gegen Doppelbefehle (Sekunden)",
+              "type": "integer",
+              "default": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -33,8 +33,15 @@ License: MIT
 - **"Left open" alert sensor** (optional) - a separate HomeKit contact
   sensor that trips after N minutes of the gate being open, independent of
   auto-close, for use in HomeKit automations/notifications.
-- **MQTT publish** (optional) - publishes gate state to an MQTT broker.
+- **MQTT publish** (optional) - publishes gate state to an MQTT broker,
+  including a retained `availability` topic with a proper Last-Will message
+  so the broker knows immediately if Homebridge goes offline.
+- **Instant updates via webhook** (optional) - instead of waiting up to
+  `pollInterval` seconds, the Shelly can push state changes to Homebridge
+  the moment they happen. Can be auto-registered on the device.
 - **Debounce protection** against duplicate commands.
+- Logs the detected Shelly model/firmware at startup for easier
+  troubleshooting.
 - Supports any number of gates via a single `gates` array (no
   "configured multiple times" issue like with multi-instance dynamic
   platforms).
@@ -78,6 +85,12 @@ Add a platform block to your `config.json`:
   "mqtt": {
     "url": "mqtt://192.168.0.68:1883",
     "topicPrefix": "shelly-gate"
+  },
+  "webhook": {
+    "enabled": true,
+    "port": 8055,
+    "host": "192.168.0.200",
+    "autoRegister": true
   },
   "gates": [
     {
@@ -137,7 +150,34 @@ The `mqtt` block is entirely optional - omit it if you don't use MQTT.
 | `mqtt.topicPrefix` | Topic prefix, defaults to `shelly-gate` |
 
 State is published (retained) to `<topicPrefix>/<gate-name-slug>/state` with
-one of: `OPEN`, `CLOSED`, `OPENING`, `CLOSING`, `OBSTRUCTED`.
+one of: `OPEN`, `CLOSED`, `OPENING`, `CLOSING`, `OBSTRUCTED`. A retained
+`<topicPrefix>/availability` topic (`online`/`offline`) is also published,
+backed by an MQTT Last-Will so brokers/automations know immediately if
+Homebridge goes down uncleanly.
+
+### Top-level webhook options (optional)
+
+By default the plugin only learns about a state change on the next poll
+(up to `pollInterval` seconds later). Enabling the webhook server lets the
+Shelly push the change immediately instead:
+
+| Key | Description | Default |
+|---|---|---|
+| `webhook.enabled` | Start the built-in webhook HTTP server | `false` |
+| `webhook.port` | Port the webhook server listens on | `8055` |
+| `webhook.host` | LAN IP of this Homebridge host, required for `autoRegister` | - |
+| `webhook.autoRegister` | Automatically create the webhook on each Shelly at startup | `false` |
+
+With `autoRegister` enabled, the plugin calls the Shelly's `Webhook.List`
+and `Webhook.Create` RPC methods for you (on `input.toggle_on` /
+`input.toggle_off` events for the configured `inputId`), pointing at
+`http://<webhook.host>:<webhook.port>/webhook/<gate-name-slug>`. It's
+idempotent - existing matching webhooks are left alone on restart. If you'd
+rather set it up yourself (or `autoRegister` fails, e.g. because the
+Homebridge host isn't reachable from the Shelly), you can create the same
+webhook manually via the Shelly's own web UI (Settings → Webhooks) or its
+RPC API. Regular polling continues to run as a fallback even when webhooks
+are enabled.
 
 ## Finding the right `switchId` / `inputId`
 
@@ -154,6 +194,11 @@ Shelly Plus 1 devices use `id: 0` for both.
   `obstructionBuffer` for more margin.
 - **"No Response" in Home app** - check that the Shelly is reachable from
   the Homebridge host and that `inputId` is correct.
+- **Webhook updates aren't arriving** - confirm the Shelly can reach
+  `webhook.host:webhook.port` (no firewall/VLAN blocking it), and check
+  `Webhook.List` on the device (`http://<shelly-ip>/rpc/Webhook.List`) to
+  see whether the hook was actually registered. Polling keeps working as a
+  fallback either way.
 
 ## Why not use an existing Shelly/garage-door plugin?
 
